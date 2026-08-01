@@ -17,6 +17,8 @@
 mono_crash.*
 
 # Build results
+[Bb]uild/
+[Bb]uild-*/
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/
@@ -326,6 +328,11 @@ paket-files/
 # Python Tools for Visual Studio (PTVS)
 __pycache__/
 *.pyc
+
+# Apple Metal build products
+metal/build-metal/
+*.air
+*.metallib
 
 # Cake - Uncomment if you are using it
 # tools/**
