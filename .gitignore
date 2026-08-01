@@ -329,6 +329,11 @@ paket-files/
 __pycache__/
 *.pyc
 
+# Apple Metal build products
+metal/build-metal/
+*.air
+*.metallib
+
 # Cake - Uncomment if you are using it
 # tools/**
 # !tools/packages.config

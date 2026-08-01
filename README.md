@@ -6,6 +6,7 @@ Programs for Professor Robert Ziff regarding percolation research.
 
 - [Performance and percolation research findings](RESEARCH_FINDINGS.md)
 - [Second review and implementation gates](RESEARCH_REVIEW.md)
+- [Apple Silicon Metal handoff](HANDOFF_METAL.md)
 - [Curated Ziff paper archive](papers/README.md)
 
 The paper archive contains public arXiv preprints selected for the algorithms
@@ -40,3 +41,8 @@ build/perconebond --runs 1000000 --threads 4 --prob 0.023011935 \
 large clusters are reported as capped rather than silently folded into an exact
 tail bin. The original dense C program is retained as a legacy comparison and
 is not built by default because its historical default allocation is very large.
+
+The Mac-only Metal prototype is documented in [`metal/README.md`](metal/README.md)
+and is built separately with `make -f metal/Makefile`. It uses a bounded batch
+of one-trial-per-GPU-thread simulations and a distinct counter-based RNG stream;
+validate its distributions against CPU v2 before using it for research.
