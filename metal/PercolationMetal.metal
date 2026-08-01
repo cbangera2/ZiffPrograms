@@ -72,10 +72,13 @@ inline uint hash_coordinate(int2 coordinate) {
 
 // Return 0 when the coordinate was already present, 1 when it was inserted,
 // and 2 when the fixed-capacity table is full.
+// Each trial is owned by one GPU thread, so the occupancy bitmap can use a
+// non-atomic read-modify-write for its slot bit.
 inline uint visit_or_insert(
     device uint2 *keys,
-    device uchar *used,
-    uint base,
+    device uint *used,
+    uint key_base,
+    uint used_base,
     uint capacity,
     int2 coordinate) {
     const uint mask = capacity - 1;
@@ -83,10 +86,13 @@ inline uint visit_or_insert(
     const uint encoded_y = uint(coordinate.y);
     uint slot = hash_coordinate(coordinate) & mask;
     for (uint probe = 0; probe < capacity; ++probe) {
-        const uint index = base + slot;
-        if (used[index] == 0) {
+        const uint index = key_base + slot;
+        const uint word_index = used_base + (slot >> 5);
+        const uint bit = 1u << (slot & 31u);
+        const uint word = used[word_index];
+        if ((word & bit) == 0) {
             keys[index] = uint2(encoded_x, encoded_y);
-            used[index] = 1;
+            used[word_index] = word | bit;
             return 1;
         }
         if (keys[index].x == encoded_x && keys[index].y == encoded_y) {
@@ -127,7 +133,7 @@ kernel void percolation_kernel(
     device const float *tail [[buffer(2)]],
     device int2 *frontier [[buffer(3)]],
     device uint2 *visited_keys [[buffer(4)]],
-    device uchar *visited_used [[buffer(5)]],
+    device uint *visited_used [[buffer(5)]],
     device TrialResult *results [[buffer(6)]],
     uint trial [[thread_position_in_grid]]) {
     if (trial >= params.trial_count
@@ -137,14 +143,19 @@ kernel void percolation_kernel(
         return;
     }
 
-    int2 local_neighbors[kMaxNeighbors];
+    // The sampler only needs a partial Fisher-Yates permutation of neighbor
+    // indices for this site. Keeping indices instead of copying all int2
+    // offsets cuts private memory traffic substantially at z=60.
+    uchar local_order[kMaxNeighbors];
     for (uint index = 0; index < params.neighbor_count; ++index) {
-        local_neighbors[index] = base_neighbors[index];
+        local_order[index] = uchar(index);
     }
 
     TrialResult result = {};
     const uint frontier_base = trial * params.max_cluster;
-    const uint visited_base = trial * params.hash_capacity;
+    const uint visited_key_base = trial * params.hash_capacity;
+    const uint visited_used_base =
+        trial * ((params.hash_capacity + 31u) >> 5);
     uint state = mix_uint(
         params.seed ^ (trial + 1u) * 0x9e3779b9u ^ params.batch_seed);
 
@@ -152,7 +163,8 @@ kernel void percolation_kernel(
     uint cursor = 0;
     frontier[frontier_base] = int2(0, 0);
     const uint root_status = visit_or_insert(
-        visited_keys, visited_used, visited_base, params.hash_capacity,
+        visited_keys, visited_used, visited_key_base, visited_used_base,
+        params.hash_capacity,
         int2(0, 0));
     if (root_status == 2) {
         result.invalid = 1;
@@ -177,11 +189,12 @@ kernel void percolation_kernel(
             const uint remaining = params.neighbor_count - open_count;
             const uint selected = open_count + uint(
                 next_uniform(state) * float(remaining));
-            const int2 old_offset = local_neighbors[open_count];
-            local_neighbors[open_count] = local_neighbors[selected];
-            local_neighbors[selected] = old_offset;
+            const uchar old_index = local_order[open_count];
+            local_order[open_count] = local_order[selected];
+            local_order[selected] = old_index;
 
-            const int2 candidate_offset = local_neighbors[open_count];
+            const int2 candidate_offset =
+                base_neighbors[local_order[open_count]];
             if (coordinate_add_overflow(site.x, candidate_offset.x)
                 || coordinate_add_overflow(site.y, candidate_offset.y)) {
                 invalid = true;
@@ -189,7 +202,8 @@ kernel void percolation_kernel(
             }
             const int2 candidate = site + candidate_offset;
             const uint visit_status = visit_or_insert(
-                visited_keys, visited_used, visited_base, params.hash_capacity,
+                visited_keys, visited_used, visited_key_base, visited_used_base,
+                params.hash_capacity,
                 candidate);
             if (visit_status == 2) {
                 invalid = true;

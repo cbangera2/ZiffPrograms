@@ -31,16 +31,16 @@ metal/build-metal/percolation.metallib
 ```
 
 The host uses shared buffers so results are directly readable after the
-command buffer completes. This is a validation-oriented choice; a later
-performance pass can move static inputs and intermediate storage to private
-resources after the observable output is trusted.
+command buffer completes. On the validation M1 Pro, moving the large working
+buffers to private storage was slower, so the optimized baseline keeps the
+shared layout while reusing allocations and tuning batch geometry.
 
 ## Smoke test
 
 ```sh
 metal/build-metal/metal_perconebond \
   --runs 10000 \
-  --batch-size 512 \
+  --batch-size 4096 \
   --prob 0.023011935 \
   --r2 18 \
   --max-cluster 2048 \
@@ -55,10 +55,23 @@ smaller `--batch-size`: memory scales approximately as
 ```text
 batch_size * max_cluster * 8 bytes          frontier
 batch_size * hash_capacity * 8 bytes        visited keys
-batch_size * hash_capacity * 1 byte         visited occupancy
+batch_size * ceil(hash_capacity / 32) * 4 bytes  visited occupancy bitmap
 ```
 
 where `hash_capacity` is the next power of two at least `2*max_cluster`.
+
+The default threadgroup size is selected from the device execution width. On
+the Apple M1 Pro used for validation this selects 128 threads and is faster than
+larger groups for this register-heavy kernel. Override it with
+`--threadgroup-size N` when tuning another Apple GPU. The host reuses the batch
+buffers across command buffers, and each trial uses a byte-sized permutation of
+neighbor indices rather than copying all neighbor offsets for every processed
+site. The visited occupancy table is a per-trial bitmap, so it uses one bit per
+hash slot and needs no atomics because one GPU thread owns each trial.
+
+For the M1 Pro, `--batch-size 4096` used 194.1 MiB and was the best point in a
+4096/6144/8192 sweep. Larger batches can reduce command overhead but may lower
+throughput when the working set becomes too large.
 
 ## CPU comparison
 

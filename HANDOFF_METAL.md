@@ -12,6 +12,11 @@ change to the published reference value.
 - CPU correctness reference: `perconebond.cpp`, implementation `cpu-v2-20260731`.
 - GPU prototype: `metal/PercolationMetal.metal` and
   `metal/metal_perconebond.mm`.
+- The Metal execution path binds its compute pipeline before dispatch,
+  reuses batch buffers, and uses an index-only partial Fisher-Yates permutation
+  in the kernel. The visited table uses a per-trial occupancy bitmap without
+  atomics. The default M1 Pro tuning is 128 threads per threadgroup and a batch
+  size of 4096.
 - Mac build instructions: `metal/README.md` and `metal/Makefile`.
 - Reproduction evidence: `experiments/README.md`.
 - Draft PR: https://github.com/cbangera2/ZiffPrograms/pull/1
@@ -47,7 +52,7 @@ Run a small bounded test first:
 
 ```sh
 metal/build-metal/metal_perconebond \
-  --runs 10000 --batch-size 512 --prob 0.023011935 \
+  --runs 10000 --batch-size 4096 --prob 0.023011935 \
   --r2 18 --max-cluster 2048 --seed 301 \
   --outfile /tmp/metal-r18-10k.txt
 ```
@@ -65,6 +70,16 @@ The Metal output intentionally uses the same `# size_bin count` section so it
 can be inspected by the existing Python parser. Do not pool CPU and GPU runs
 until their marginal distributions agree.
 
+On the Apple M1 Pro validation host, the final 1,000,000-trial `r2=18`,
+`max_cluster=2048` configuration measured 218,037 trials/s inside the Metal
+host timer and 209,205 trials/s including process startup (median of two runs;
+194.1 MiB batch footprint; 4.46 s GPU command-buffer time). The same workload
+measured 36,310 trials/s with CPU v2 single-threaded, 136,612 trials/s with four
+CPU workers, and 212,766 trials/s with eight CPU workers. Including process
+startup, Metal was 5.76x faster than one CPU worker and 1.53x faster than four;
+eight CPU workers remained 1.02x faster than Metal. These are hardware
+measurements; repeat them when power state or thermal conditions differ.
+
 ## Scaling sequence
 
 Use fixed physical parameters and vary one axis at a time:
@@ -72,7 +87,7 @@ Use fixed physical parameters and vary one axis at a time:
 ```sh
 for n in 10000 100000 1000000; do
   metal/build-metal/metal_perconebond \
-    --runs "$n" --batch-size 512 --prob 0.023011935 \
+    --runs "$n" --batch-size 4096 --prob 0.023011935 \
     --r2 18 --max-cluster 2048 --seed 301 \
     --outfile "/tmp/metal-r18-${n}.txt"
 done

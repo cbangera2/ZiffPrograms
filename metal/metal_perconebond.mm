@@ -57,6 +57,7 @@ struct Options {
     std::uint32_t r2 = 18;
     std::uint32_t max_cluster = 2048;
     std::uint32_t requested_threads = 1;
+    std::uint32_t threadgroup_size = 0;
     std::string library = "metal/build-metal/percolation.metallib";
     std::string outfile;
     bool show_help = false;
@@ -67,7 +68,7 @@ void usage(const char *program) {
         stderr,
         "Usage: %s [--runs N] [--batch-size N] [--prob P] [--seed N] "
         "[--r2 N] [--max-cluster N] [--threads N] [--library PATH] "
-        "[--print-every N] [--outfile PATH]\n"
+        "[--threadgroup-size N] [--print-every N] [--outfile PATH]\n"
         "\n"
         "One GPU thread owns one independent bounded cluster trial. "
         "--threads is accepted for CPU CLI compatibility and is ignored.\n",
@@ -150,6 +151,13 @@ bool parse_options(int argc, char **argv, Options &options) {
                 return false;
             }
             options.requested_threads = static_cast<std::uint32_t>(integer);
+        } else if (std::strcmp(argument, "--threadgroup-size") == 0) {
+            if (!parse_u64(value, integer) || integer == 0
+                || integer > std::numeric_limits<std::uint32_t>::max()) {
+                std::fprintf(stderr, "Invalid --threadgroup-size value: %s\n", value);
+                return false;
+            }
+            options.threadgroup_size = static_cast<std::uint32_t>(integer);
         } else if (std::strcmp(argument, "--library") == 0) {
             options.library = value;
         } else if (std::strcmp(argument, "--outfile") == 0) {
@@ -274,6 +282,7 @@ const char *status_name(MTLCommandBufferStatus status) {
         case MTLCommandBufferStatusScheduled: return "scheduled";
         case MTLCommandBufferStatusCommitted: return "committed";
         case MTLCommandBufferStatusNotEnqueued: return "not_enqueued";
+        case MTLCommandBufferStatusEnqueued: return "enqueued";
     }
     return "unknown";
 }
@@ -296,7 +305,8 @@ int run(const Options &options) {
 
     NSError *error = nil;
     NSString *library_path = [NSString stringWithUTF8String:options.library.c_str()];
-    id<MTLLibrary> library = [device newLibraryWithFile:library_path error:&error];
+    id<MTLLibrary> library = [device newLibraryWithURL:
+        [NSURL fileURLWithPath:library_path] error:&error];
     if (library == nil) {
         std::fprintf(stderr, "Could not load Metal library %s: %s\n",
                      options.library.c_str(),
@@ -313,6 +323,17 @@ int run(const Options &options) {
     if (pipeline == nil) {
         std::fprintf(stderr, "Could not create Metal pipeline: %s\n",
                      error.localizedDescription.UTF8String);
+        return 2;
+    }
+    const NSUInteger threadgroup_width = options.threadgroup_size == 0
+        ? std::min<NSUInteger>(pipeline.threadExecutionWidth * 4,
+                               pipeline.maxTotalThreadsPerThreadgroup)
+        : static_cast<NSUInteger>(options.threadgroup_size);
+    if (threadgroup_width == 0
+        || threadgroup_width > pipeline.maxTotalThreadsPerThreadgroup) {
+        std::fprintf(stderr,
+            "Threadgroup size %zu exceeds Metal limit %zu.\n",
+            threadgroup_width, pipeline.maxTotalThreadsPerThreadgroup);
         return 2;
     }
 
@@ -354,7 +375,11 @@ int run(const Options &options) {
         batch_count, hash_capacity, "visited");
     const std::size_t visited_key_bytes = checked_product(
         visited_count, sizeof(std::uint32_t) * 2, "visited keys");
-    const std::size_t visited_used_bytes = visited_count * sizeof(std::uint8_t);
+    const std::size_t visited_word_count = (hash_capacity + 31u) >> 5;
+    const std::size_t visited_used_count = checked_product(
+        batch_count, visited_word_count, "visited occupancy");
+    const std::size_t visited_used_bytes = checked_product(
+        visited_used_count, sizeof(std::uint32_t), "visited occupancy");
     const std::size_t result_bytes = checked_product(
         batch_count, sizeof(TrialResult), "results");
     std::fprintf(stderr,
@@ -386,26 +411,31 @@ int run(const Options &options) {
     double gpu_seconds = 0.0;
     const auto host_start = std::chrono::steady_clock::now();
 
+    // Reuse the batch allocations for the whole run. Recreating five Metal
+    // buffers for every batch makes short batches disproportionately
+    // expensive and prevents the allocator from becoming part of the
+    // benchmarked GPU path.
+    id<MTLBuffer> params_buffer = make_buffer(
+        device, sizeof(KernelParams), "parameters");
+    id<MTLBuffer> frontier_buffer = make_buffer(
+        device, frontier_bytes, "frontier");
+    id<MTLBuffer> visited_key_buffer = make_buffer(
+        device, visited_key_bytes, "visited keys");
+    id<MTLBuffer> visited_used_buffer = make_buffer(
+        device, visited_used_bytes, "visited occupancy");
+    id<MTLBuffer> result_buffer = make_buffer(
+        device, result_bytes, "results");
+    if (params_buffer == nil || frontier_buffer == nil
+        || visited_key_buffer == nil || visited_used_buffer == nil
+        || result_buffer == nil) {
+        return 2;
+    }
+
     std::uint64_t remaining_runs = options.runs;
     std::uint64_t batch_index = 0;
     while (remaining_runs != 0) {
         const std::uint32_t this_batch = static_cast<std::uint32_t>(
             std::min<std::uint64_t>(remaining_runs, batch_limit));
-        id<MTLBuffer> params_buffer = make_buffer(
-            device, sizeof(KernelParams), "parameters");
-        id<MTLBuffer> frontier_buffer = make_buffer(
-            device, frontier_bytes, "frontier");
-        id<MTLBuffer> visited_key_buffer = make_buffer(
-            device, visited_key_bytes, "visited keys");
-        id<MTLBuffer> visited_used_buffer = make_buffer(
-            device, visited_used_bytes, "visited occupancy");
-        id<MTLBuffer> result_buffer = make_buffer(
-            device, result_bytes, "results");
-        if (params_buffer == nil || frontier_buffer == nil
-            || visited_key_buffer == nil || visited_used_buffer == nil
-            || result_buffer == nil) {
-            return 2;
-        }
 
         std::memset(visited_used_buffer.contents, 0, visited_used_bytes);
         KernelParams params{};
@@ -421,6 +451,11 @@ int run(const Options &options) {
 
         id<MTLCommandBuffer> command_buffer = [queue commandBuffer];
         id<MTLComputeCommandEncoder> encoder = [command_buffer computeCommandEncoder];
+        if (command_buffer == nil || encoder == nil) {
+            std::fprintf(stderr, "Could not create Metal command encoder.\n");
+            return 2;
+        }
+        [encoder setComputePipelineState:pipeline];
         [encoder setBuffer:params_buffer offset:0 atIndex:0];
         [encoder setBuffer:neighbor_buffer offset:0 atIndex:1];
         [encoder setBuffer:tail_buffer offset:0 atIndex:2];
@@ -428,10 +463,8 @@ int run(const Options &options) {
         [encoder setBuffer:visited_key_buffer offset:0 atIndex:4];
         [encoder setBuffer:visited_used_buffer offset:0 atIndex:5];
         [encoder setBuffer:result_buffer offset:0 atIndex:6];
-        const NSUInteger width = std::min<NSUInteger>(
-            pipeline.maxTotalThreadsPerThreadgroup, 256);
         [encoder dispatchThreads:MTLSizeMake(this_batch, 1, 1)
-            threadsPerThreadgroup:MTLSizeMake(width, 1, 1)];
+            threadsPerThreadgroup:MTLSizeMake(threadgroup_width, 1, 1)];
         [encoder endEncoding];
         [command_buffer commit];
         [command_buffer waitUntilCompleted];
@@ -491,12 +524,14 @@ int run(const Options &options) {
         "gpu_threads_per_trial 1\n"
         "model infinite_lattice\n"
         "rng_policy counter_based_splitmix32_per_trial\n"
-        "implementation_version metal-v1-20260801\n"
+        "implementation_version metal-v3-20260801\n"
         "r2 %u\n"
         "z %zu\n"
         "max_cluster %u\n"
         "hash_capacity %u\n"
         "batch_size %llu\n"
+        "threadgroup_size %zu\n"
+        "thread_execution_width %zu\n"
         "exact_runs %llu\n"
         "capped_runs %llu\n"
         "invalid_coordinate_runs %llu\n"
@@ -517,6 +552,8 @@ int run(const Options &options) {
         options.max_cluster,
         hash_capacity,
         static_cast<unsigned long long>(batch_limit),
+        threadgroup_width,
+        pipeline.threadExecutionWidth,
         static_cast<unsigned long long>(exact_runs),
         static_cast<unsigned long long>(capped_runs),
         static_cast<unsigned long long>(invalid_runs),
