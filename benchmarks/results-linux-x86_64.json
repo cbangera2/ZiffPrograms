@@ -1,0 +1,122 @@
+{
+  "status": "invalidated_cpu_v1_sampler",
+  "status_note": "The v1 sampler redrew the site-level uniform during binomial-tail inversion. Use results-linux-x86_64-v2.json.",
+  "baseline": {
+    "max_sec": 10.998479753000083,
+    "median_sec": 10.723937735999925,
+    "min_sec": 10.075487048000014,
+    "samples_sec": [
+      10.075487048000014,
+      10.723937735999925,
+      10.998479753000083
+    ],
+    "stdev_sec": 0.4739509727368819,
+    "trials_per_sec": 93.24932917532999
+  },
+  "benchmark": {
+    "baseline_revision": "24ad20a7b8ce940b6a5ae6f1d0d86a51a886669a",
+    "baseline_runs": 1000,
+    "max_cluster": 131072,
+    "optimized_runs": 1000000,
+    "probability": "0.0230119",
+    "r2": 18,
+    "repeats": 3,
+    "seed": 301,
+    "threads": [
+      1,
+      2,
+      4,
+      8,
+      9
+    ],
+    "warmups": 0
+  },
+  "metadata": {
+    "available_cpus": 9,
+    "compiler": [
+      "c++"
+    ],
+    "compiler_version": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0",
+    "machine": "x86_64",
+    "platform": "Linux-6.12.13-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python": "3.12.13",
+    "timestamp_utc": "2026-07-31T23:24:54.961110+00:00"
+  },
+  "optimized": {
+    "1": {
+      "max_sec": 1.9768946379999761,
+      "median_sec": 1.9285827779999636,
+      "min_sec": 1.879778141000088,
+      "samples_sec": [
+        1.9285827779999636,
+        1.9768946379999761,
+        1.879778141000088
+      ],
+      "stdev_sec": 0.04855845686537638,
+      "trials_per_sec": 518515.46711261716
+    },
+    "2": {
+      "max_sec": 1.0771574699999746,
+      "median_sec": 1.0719993280001745,
+      "min_sec": 1.0232216209999478,
+      "samples_sec": [
+        1.0232216209999478,
+        1.0771574699999746,
+        1.0719993280001745
+      ],
+      "stdev_sec": 0.029762803789416283,
+      "trials_per_sec": 932836.4056584905
+    },
+    "4": {
+      "max_sec": 0.8802635449999343,
+      "median_sec": 0.6750593619999563,
+      "min_sec": 0.5688024669998413,
+      "samples_sec": [
+        0.8802635449999343,
+        0.6750593619999563,
+        0.5688024669998413
+      ],
+      "stdev_sec": 0.15832839688694192,
+      "trials_per_sec": 1481351.2059700384
+    },
+    "8": {
+      "max_sec": 0.5226195819998338,
+      "median_sec": 0.37072125899999264,
+      "min_sec": 0.3181767209998725,
+      "samples_sec": [
+        0.5226195819998338,
+        0.3181767209998725,
+        0.37072125899999264
+      ],
+      "stdev_sec": 0.1061688218653509,
+      "trials_per_sec": 2697444.443022945
+    },
+    "9": {
+      "max_sec": 0.5750916780000352,
+      "median_sec": 0.5270548810001401,
+      "min_sec": 0.5224739339998905,
+      "samples_sec": [
+        0.5270548810001401,
+        0.5224739339998905,
+        0.5750916780000352
+      ],
+      "stdev_sec": 0.02914660050243996,
+      "trials_per_sec": 1897335.621107234
+    }
+  },
+  "speedups": {
+    "optimized_1_vs_baseline": 5560.527584468623,
+    "optimized_2_vs_baseline": 10003.67953215562,
+    "optimized_4_vs_baseline": 15885.91809797109,
+    "optimized_8_vs_baseline": 28927.226253297056,
+    "optimized_9_vs_baseline": 20346.90906504872
+  },
+  "thread_scaling": {
+    "1": 1.0,
+    "2": 1.7990522266443527,
+    "4": 2.856908424003293,
+    "8": 5.202244897425756,
+    "9": 3.6591688029532756
+  }
+}

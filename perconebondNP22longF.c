@@ -1,6 +1,17 @@
 #include "stdlib.h"
 #include "stdio.h"
 #include "math.h"
+#include "stdint.h"
+
+/*
+ * LEGACY COMPARISON PROGRAM
+ *
+ * New measurements should use perconebond.cpp. This historical C version
+ * retains a large dense visitation array, fixed ring-buffer assumptions, and
+ * raw flattened growth coordinates for comparison with earlier runs. It is
+ * intentionally not the default build target until those semantics are
+ * audited against the explicit infinite-lattice model in the C++ program.
+ */
 
 void randinit(long seed);
 
@@ -22,7 +33,9 @@ void randinit(long seed);
 #define NewRandomInteger (++nd,ra[nd&M] = ra[(nd-471)&M]^ra[(nd-1586)&M]^ra[(nd-6988)&M]^ra[(nd-9689)&M])
 
 long    ra[M+1], nd;            //for random number generator
-long    lat2[HEIGHT*WIDTH];     //for lattice
+// Run stamps fit in 32 bits (RUNSMAX is below INT32_MAX). This halves the
+// historical 2 GiB default allocation on LP64 systems.
+int32_t lat2[HEIGHT*WIDTH];     //for lattice
 long    xylist[S+1];             //for stack (queue)
 
 FILE *fp1;

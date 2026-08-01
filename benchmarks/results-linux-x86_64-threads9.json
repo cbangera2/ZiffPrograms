@@ -1,0 +1,75 @@
+{
+  "status": "invalidated_cpu_v1_sampler",
+  "status_note": "The v1 sampler redrew the site-level uniform during binomial-tail inversion. Use results-linux-x86_64-v2.json.",
+  "host": {
+    "architecture": "x86_64",
+    "cpu_affinity": 9,
+    "kernel": "Linux 6.12.13",
+    "cpu": "Intel Xeon Platinum 8171M @ 2.60GHz"
+  },
+  "workload": {
+    "probability": 0.0230119,
+    "r2": 18,
+    "max_cluster": 131072,
+    "seed": 301,
+    "threads": 9
+  },
+  "completed_samples": [
+    {
+      "label": "100m-replicate-1",
+      "runs": 100000000,
+      "elapsed_sec": 42.613376864,
+      "trials_per_sec": 2346680.956995,
+      "exact_runs": 100000000,
+      "capped_runs": 0,
+      "invalid_coordinate_runs": 0,
+      "growth_sites": 3183335448
+    },
+    {
+      "label": "100m-replicate-2",
+      "runs": 100000000,
+      "elapsed_sec": 28.027529979,
+      "trials_per_sec": 3567920.543656,
+      "exact_runs": 100000000,
+      "capped_runs": 0,
+      "invalid_coordinate_runs": 0,
+      "growth_sites": 3183335448
+    },
+    {
+      "label": "100m-replicate-3",
+      "runs": 100000000,
+      "elapsed_sec": 27.163004957,
+      "trials_per_sec": 3681477.809922,
+      "exact_runs": 100000000,
+      "capped_runs": 0,
+      "invalid_coordinate_runs": 0,
+      "growth_sites": 3183335448
+    },
+    {
+      "label": "250m-long-pass",
+      "runs": 250000000,
+      "elapsed_sec": 69.942084904,
+      "trials_per_sec": 3574385.870011,
+      "exact_runs": 250000000,
+      "capped_runs": 0,
+      "invalid_coordinate_runs": 0,
+      "growth_sites": 7957660113
+    }
+  ],
+  "summary": {
+    "long_pass_trials_per_sec": 3574385.870011,
+    "completed_sample_rate_min": 2346680.956995,
+    "completed_sample_rate_max": 3681477.809922,
+    "completed_sample_rate_median": 3571153.206834,
+    "all_completed_trials": 550000000,
+    "all_completed_elapsed_sec": 167.745996704,
+    "all_completed_trials_per_sec": 3278766.771230,
+    "historical_baseline_median_trials_per_sec": 93.249329175,
+    "long_pass_speedup_vs_historical_baseline": 38331.491514
+  },
+  "aborted_attempt": {
+    "requested_runs": 1000000000,
+    "threads": 9,
+    "reason": "Stopped after exceeding the five-minute target; no partial report was produced"
+  }
+}

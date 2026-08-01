@@ -1,0 +1,359 @@
+{
+  "batch_summary": {
+    "all_batches_have_zero_caps": false,
+    "max_batch_capped_rate": 0.32671,
+    "probabilities": [
+      0.023001935,
+      0.023006935,
+      0.023011935,
+      0.023016935,
+      0.023021935
+    ],
+    "total_batches": 20
+  },
+  "bootstrap": {
+    "ci95_high": 0.02300858398293792,
+    "ci95_low": 0.022985556679652207,
+    "mean": 0.02300259007969197,
+    "replicates_completed": 1000,
+    "replicates_requested": 1000,
+    "seed": 20260731,
+    "std": 1.97055786076894e-05
+  },
+  "exponents": {
+    "omega": 0.7912087912087912,
+    "sigma": 0.3956043956043956,
+    "tau_minus_2": 0.054945054945054944
+  },
+  "fit": {
+    "coefficients": [
+      0.5494857390453232,
+      8.332252999009054,
+      5.6325593572263254e-05,
+      -0.17964355968734627
+    ],
+    "diagnostics": [
+      {
+        "batch_count": 4,
+        "capped_rate": 0.32037,
+        "capped_runs": 128148,
+        "exact_runs": 271852,
+        "probability": 0.023001935,
+        "runs": 400000
+      },
+      {
+        "batch_count": 4,
+        "capped_rate": 0.3225275,
+        "capped_runs": 129011,
+        "exact_runs": 270989,
+        "probability": 0.023006935,
+        "runs": 400000
+      },
+      {
+        "batch_count": 4,
+        "capped_rate": 0.32395,
+        "capped_runs": 129580,
+        "exact_runs": 270420,
+        "probability": 0.023011935,
+        "runs": 400000
+      },
+      {
+        "batch_count": 4,
+        "capped_rate": 0.32447,
+        "capped_runs": 129788,
+        "exact_runs": 270212,
+        "probability": 0.023016935,
+        "runs": 400000
+      },
+      {
+        "batch_count": 4,
+        "capped_rate": 0.3259,
+        "capped_runs": 130360,
+        "exact_runs": 269640,
+        "probability": 0.023021935,
+        "runs": 400000
+      }
+    ],
+    "max_bin": 13,
+    "max_size": 8192,
+    "min_bin": 8,
+    "min_size": 256,
+    "p_c": 0.023005175052410932,
+    "p_reference": 0.023011935000000015,
+    "point_count": 30,
+    "rank": 4,
+    "residual_rms": 0.0005433886652961684,
+    "singular_values": [
+      119.41251855463615,
+      2.2730167053151633,
+      0.01157452958911759,
+      0.0008436384049962508
+    ]
+  },
+  "input": "/workspace/scratch/1548e7e27cee/ziffprograms/experiments/extended-range-r18-v2-cap16384-b4.json",
+  "reference_difference": -6.759947589068255e-06,
+  "reference_pc": 0.023011935,
+  "schema_version": 1,
+  "window_sensitivity": [
+    {
+      "coefficients": [
+        0.5494857390453232,
+        8.332252999009054,
+        5.6325593572263254e-05,
+        -0.17964355968734627
+      ],
+      "diagnostics": [
+        {
+          "batch_count": 4,
+          "capped_rate": 0.32037,
+          "capped_runs": 128148,
+          "exact_runs": 271852,
+          "probability": 0.023001935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.3225275,
+          "capped_runs": 129011,
+          "exact_runs": 270989,
+          "probability": 0.023006935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.32395,
+          "capped_runs": 129580,
+          "exact_runs": 270420,
+          "probability": 0.023011935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.32447,
+          "capped_runs": 129788,
+          "exact_runs": 270212,
+          "probability": 0.023016935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.3259,
+          "capped_runs": 130360,
+          "exact_runs": 269640,
+          "probability": 0.023021935,
+          "runs": 400000
+        }
+      ],
+      "max_bin": 13,
+      "max_size": 8192,
+      "min_bin": 8,
+      "min_size": 256,
+      "p_c": 0.023005175052410932,
+      "p_reference": 0.023011935000000015,
+      "point_count": 30,
+      "rank": 4,
+      "residual_rms": 0.0005433886652961684,
+      "singular_values": [
+        119.41251855463615,
+        2.2730167053151633,
+        0.01157452958911759,
+        0.0008436384049962508
+      ]
+    },
+    {
+      "coefficients": [
+        0.5500879474761103,
+        8.524379213922852,
+        3.959932945463766e-05,
+        -0.2574552722425868
+      ],
+      "diagnostics": [
+        {
+          "batch_count": 4,
+          "capped_rate": 0.32037,
+          "capped_runs": 128148,
+          "exact_runs": 271852,
+          "probability": 0.023001935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.3225275,
+          "capped_runs": 129011,
+          "exact_runs": 270989,
+          "probability": 0.023006935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.32395,
+          "capped_runs": 129580,
+          "exact_runs": 270420,
+          "probability": 0.023011935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.32447,
+          "capped_runs": 129788,
+          "exact_runs": 270212,
+          "probability": 0.023016935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.3259,
+          "capped_runs": 130360,
+          "exact_runs": 269640,
+          "probability": 0.023021935,
+          "runs": 400000
+        }
+      ],
+      "max_bin": 13,
+      "max_size": 8192,
+      "min_bin": 9,
+      "min_size": 512,
+      "p_c": 0.023007289579088885,
+      "p_reference": 0.023011935,
+      "point_count": 25,
+      "rank": 4,
+      "residual_rms": 0.000494510273838621,
+      "singular_values": [
+        117.70389121188398,
+        1.7768364745204375,
+        0.00507976413121477,
+        0.0008316358215652021
+      ]
+    },
+    {
+      "coefficients": [
+        0.548661249158495,
+        7.769502395882849,
+        9.239722225229692e-05,
+        -0.13507292538951354
+      ],
+      "diagnostics": [
+        {
+          "batch_count": 4,
+          "capped_rate": 0.32037,
+          "capped_runs": 128148,
+          "exact_runs": 271852,
+          "probability": 0.023001935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.3225275,
+          "capped_runs": 129011,
+          "exact_runs": 270989,
+          "probability": 0.023006935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.32395,
+          "capped_runs": 129580,
+          "exact_runs": 270420,
+          "probability": 0.023011935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.32447,
+          "capped_runs": 129788,
+          "exact_runs": 270212,
+          "probability": 0.023016935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.3259,
+          "capped_runs": 130360,
+          "exact_runs": 269640,
+          "probability": 0.023021935,
+          "runs": 400000
+        }
+      ],
+      "max_bin": 12,
+      "max_size": 4096,
+      "min_bin": 8,
+      "min_size": 256,
+      "p_c": 0.023000042704001578,
+      "p_reference": 0.023011935,
+      "point_count": 25,
+      "rank": 4,
+      "residual_rms": 0.000545379322869727,
+      "singular_values": [
+        89.52660138332766,
+        1.775945163715917,
+        0.008790001881370406,
+        0.0006321853074125481
+      ]
+    },
+    {
+      "coefficients": [
+        0.5489518330059161,
+        8.089782186363035,
+        8.261539235892459e-05,
+        -0.16457093162701025
+      ],
+      "diagnostics": [
+        {
+          "batch_count": 4,
+          "capped_rate": 0.32037,
+          "capped_runs": 128148,
+          "exact_runs": 271852,
+          "probability": 0.023001935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.3225275,
+          "capped_runs": 129011,
+          "exact_runs": 270989,
+          "probability": 0.023006935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.32395,
+          "capped_runs": 129580,
+          "exact_runs": 270420,
+          "probability": 0.023011935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.32447,
+          "capped_runs": 129788,
+          "exact_runs": 270212,
+          "probability": 0.023016935,
+          "runs": 400000
+        },
+        {
+          "batch_count": 4,
+          "capped_rate": 0.3259,
+          "capped_runs": 130360,
+          "exact_runs": 269640,
+          "probability": 0.023021935,
+          "runs": 400000
+        }
+      ],
+      "max_bin": 12,
+      "max_size": 4096,
+      "min_bin": 9,
+      "min_size": 512,
+      "p_c": 0.02300172268643509,
+      "p_reference": 0.023011934999999997,
+      "point_count": 20,
+      "rank": 4,
+      "residual_rms": 0.0005009965317119607,
+      "singular_values": [
+        87.23153669174827,
+        1.2931597610587473,
+        0.003401906391582623,
+        0.0006160768168289635
+      ]
+    }
+  ]
+}

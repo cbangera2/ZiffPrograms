@@ -1,40 +1,54 @@
 #ifndef CustomQueue_h
 #define CustomQueue_h
 
-#include <iostream>
+#include <cstddef>
+#include <stdexcept>
 #include <vector>
 
 class CustomQueue {
 public:
-    CustomQueue(long s) {
-        size = s;
-        xArr.resize(s);
-        yArr.resize(s);
+    // The argument is an initial reservation, not a hard capacity. The old
+    // implementation used `index & size` with only `size` slots allocated,
+    // which could address one element past the end and could overwrite a live
+    // queue entry when a cluster exceeded the ring size.
+    explicit CustomQueue(std::size_t initial_capacity = 1024) {
+        entries.reserve(initial_capacity);
     }
-    
+
     void push(long x, long y) {
-        xArr[backIndex & size] = x;
-        yArr[backIndex & size] = y;
-        ++backIndex;
+        entries.push_back(Entry{x, y});
     }
-    
+
     void pop(long &x, long &y) {
-        x = xArr[frontIndex & size];
-        y = yArr[frontIndex & size];
-        ++frontIndex;
+        if (empty()) {
+            throw std::out_of_range("CustomQueue::pop on an empty queue");
+        }
+        const Entry &entry = entries[front_index++];
+        x = entry.x;
+        y = entry.y;
     }
-    
+
     void clear() {
-        frontIndex = backIndex = 0;
+        entries.clear();
+        front_index = 0;
     }
-    
-    bool empty() {
-        return frontIndex == backIndex;
+
+    bool empty() const {
+        return front_index == entries.size();
     }
+
+    std::size_t size() const {
+        return entries.size() - front_index;
+    }
+
 private:
-    long size;
-    std::vector<long> xArr, yArr;
-    uint64_t frontIndex = 0, backIndex = 0;
+    struct Entry {
+        long x;
+        long y;
+    };
+
+    std::vector<Entry> entries;
+    std::size_t front_index = 0;
 };
 
 #endif
